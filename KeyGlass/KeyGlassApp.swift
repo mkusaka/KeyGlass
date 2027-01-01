@@ -17,8 +17,6 @@ struct KeyGlassApp: App {
                 SettingsView()
                     .environmentObject(AppContainer.shared.coordinator)
                     .environmentObject(AppContainer.shared.settingsStore)
-            } else {
-                EmptyView()
             }
         }
     }

@@ -121,15 +121,15 @@ struct SystemLaunchAtLoginManager: LaunchAtLoginManaging {
     private static func state(for status: SMAppService.Status) -> LaunchAtLoginState {
         switch status {
         case .notRegistered:
-            return .disabled
+            .disabled
         case .enabled:
-            return .enabled
+            .enabled
         case .requiresApproval:
-            return .requiresApproval
+            .requiresApproval
         case .notFound:
-            return .notFound
+            .notFound
         @unknown default:
-            return .notFound
+            .notFound
         }
     }
 }

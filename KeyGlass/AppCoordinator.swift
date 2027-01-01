@@ -99,9 +99,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     var liveCaptureHint: String? {
-        guard captureRuntimeState == .running else { return nil }
-        guard liveCaptureDiagnostics.keyDownCount == 0 else { return nil }
-        guard liveCaptureDiagnostics.modifierEventCount > 0 else { return nil }
+        guard captureRuntimeState == .running, liveCaptureDiagnostics.keyDownCount == 0, liveCaptureDiagnostics.modifierEventCount > 0 else { return nil }
 
         return "Only modifier events have been seen so far. Check Input Monitoring approval and whether the active app is using Secure Input."
     }
@@ -481,9 +479,7 @@ final class AppCoordinator: NSObject, ObservableObject {
     }
 
     private func shouldAppendToLatestEntry(for capturedInput: CapturedInput, at now: Date) -> Bool {
-        guard isSequenceEligible(capturedInput) else { return false }
-        guard let latestEntry = overlayHistory.first else { return false }
-        guard latestEntry.mergeMode == .sequence else { return false }
+        guard isSequenceEligible(capturedInput), let latestEntry = overlayHistory.first, latestEntry.mergeMode == .sequence else { return false }
         return now.timeIntervalSince(latestEntry.updatedAt) <= settingsStore.overlayMergeWindow
     }
 

@@ -358,8 +358,7 @@ final class OverlayWindowController: OverlayPresenting {
     }
 
     private func clampWindowToVisibleFrameIfNeeded() {
-        guard let window else { return }
-        guard let visibleFrame = OverlayPlacementCalculator.targetVisibleFrame(
+        guard let window, let visibleFrame = OverlayPlacementCalculator.targetVisibleFrame(
             for: window.frame,
             screens: currentScreens()
         ) else { return }
