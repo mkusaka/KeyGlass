@@ -399,7 +399,11 @@ final class KeyGlassHostedUITests: XCTestCase {
     }
 
     func testFirstLaunchPermissionFlowRequestsAccessOnce() {
-        let permissionManager = TrackingPermissionManager(state: .requiresApproval)
+        let request = expectation(description: "Input Monitoring permission is requested")
+        request.assertForOverFulfill = true
+        let permissionManager = TrackingPermissionManager(state: .requiresApproval) {
+            request.fulfill()
+        }
         let settingsStore = SettingsStore(defaults: defaults)
         let coordinator = AppCoordinator(
             launchConfiguration: LaunchConfiguration(
@@ -417,7 +421,7 @@ final class KeyGlassHostedUITests: XCTestCase {
         )
 
         coordinator.applicationDidFinishLaunching()
-        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        wait(for: [request], timeout: 5)
 
         XCTAssertEqual(permissionManager.requestCount, 1)
         XCTAssertTrue(settingsStore.hasPromptedForInputMonitoring)
@@ -917,9 +921,11 @@ private final class RecordingOverlayPresenter: OverlayPresenting {
 private final class TrackingPermissionManager: InputPermissionManaging {
     private(set) var requestCount = 0
     private let state: InputPermissionState
+    private let onRequest: () -> Void
 
-    init(state: InputPermissionState) {
+    init(state: InputPermissionState, onRequest: @escaping () -> Void = {}) {
         self.state = state
+        self.onRequest = onRequest
     }
 
     func currentState() -> InputPermissionState {
@@ -928,6 +934,7 @@ private final class TrackingPermissionManager: InputPermissionManaging {
 
     func requestAccess() -> InputPermissionState {
         requestCount += 1
+        onRequest()
         return state
     }
 }
