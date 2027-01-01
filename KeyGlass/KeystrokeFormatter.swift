@@ -79,12 +79,7 @@ final class SystemKeyTranslator: KeyTranslating {
             TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue() ??
             TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue()
 
-        guard let currentInputSource else {
-            layoutData = nil
-            return
-        }
-
-        guard let rawLayoutData = TISGetInputSourceProperty(currentInputSource, kTISPropertyUnicodeKeyLayoutData) else {
+        guard let currentInputSource, let rawLayoutData = TISGetInputSourceProperty(currentInputSource, kTISPropertyUnicodeKeyLayoutData) else {
             layoutData = nil
             return
         }
